@@ -87,8 +87,14 @@ function render() {
   CHANNELS.forEach(function (channel) {
     makeTile(channel.name, function () {
       if (channel.direct) {
-        /* Open in the current TV browser tab, not a separate tab/window.
-           The TV browser's Back command should return to My TV. */
+        /* Create a real launcher history entry before leaving for the
+           external player. On return, the TV browser should restore My TV
+           instead of jumping back to the browser's earlier Yahoo page. */
+        try {
+          history.pushState({ myTvReturn: true }, "", window.location.pathname + window.location.search + "#my-tv-return");
+        } catch (err) {
+          /* Continue to the player even if this older browser rejects pushState. */
+        }
         window.location.href = channel.link;
         return;
       }
