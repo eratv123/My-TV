@@ -87,11 +87,9 @@ function render() {
   CHANNELS.forEach(function (channel) {
     makeTile(channel.name, function () {
       if (channel.direct) {
-        /* Open the standalone player directly. Ask the TV browser for a fullscreen window;
-           if it blocks popups, fall back to the same tab. */
-        var opened = window.open(channel.link, "_blank", "fullscreen=yes");
-        if (!opened) window.location.href = channel.link;
-        else if (opened.focus) opened.focus();
+        /* Open in the current TV browser tab, not a separate tab/window.
+           The TV browser's Back command should return to My TV. */
+        window.location.href = channel.link;
         return;
       }
       play(channel);
