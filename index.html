@@ -40,7 +40,7 @@
 </div>
 <script>
 // EDIT THIS LIST to add tiles that show on every device.
-// Copy one line, then change the name and the YouTube link.
+// Copy one line, then change the name and the streaming page URL.
 var CHANNELS = [
   { name: "Rupavahini", link: "https://famelack.com/tv/lk/0MA7G0qiGWKeoT" },
   { name: "ITN", link: "https://cp.comcities.com/embed/k9qpbqnle3q6lhi7" },
@@ -61,15 +61,14 @@ var grid = document.getElementById("grid");
 var player = document.getElementById("player");
 var current = 0;
 
-// Turns a YouTube link into an embed address, or returns null
+// Use YouTube's embed URL for YouTube links; load other supplied stream pages directly.
 function embedUrl(link) {
+  if (!link) return null;
   var channel = link.match(/youtube\.com\/channel\/(UC[\w-]{22})/);
   if (channel) return "https://www.youtube.com/embed/live_stream?autoplay=1&channel=" + channel[1];
   var video = link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/))([\w-]{11})(?![\w-])/);
   if (video) return "https://www.youtube.com/embed/" + video[1] + "?autoplay=1";
-   // ITN's own live player, as used on itn.lk/live
-  if (link === "https://cp.comcities.com/embed/k9qpbqnle3q6lhi7") return link;
-  return null;
+  return link;
 }
 
 function makeTile(label, action) {
@@ -112,9 +111,7 @@ function showBar() {
 }
 
 function play(channel) {
-  // Official ITN page: open it directly
-  if (/^https:\/\/(www\.)?itn\.lk\//.test(channel.link)) { window.location.href = channel.link; return; }
- if (!embedUrl(channel.link)) { alert(channel.name + ": no link added yet."); return; }
+  if (!embedUrl(channel.link)) { alert(channel.name + ": no link added yet."); return; }
   var el = document.createElement("iframe");
   el.allow = "autoplay; fullscreen; encrypted-media";
   el.referrerPolicy = "strict-origin-when-cross-origin";
