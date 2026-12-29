@@ -42,19 +42,19 @@
 // EDIT THIS LIST to add tiles that show on every device.
 // Copy one line, then change the name and the streaming page URL.
 var CHANNELS = [
-  { name: "Rupavahini", link: "https://famelack.com/tv/lk/0MA7G0qiGWKeoT" },
-  { name: "ITN", link: "https://cp.comcities.com/embed/k9qpbqnle3q6lhi7" },
-  { name: "TV Derana", link: "https://tivi.viulk.xyz/tv?id=6" },
-  { name: "Swarnavahini", link: "https://tivi.viulk.xyz/tv?id=7" },
-  { name: "Sirasa TV", link: "https://tivi.viulk.xyz/tv?id=8" },
-  { name: "Hiru TV", link: "https://tivi.viulk.xyz/tv?id=11" },
-  { name: "TV 1", link: "https://tivi.viulk.xyz/tv?id=10" },
-  { name: "Siyatha TV", link: "https://tivi.viulk.xyz/tv?id=15" },
-  { name: "Ada Derana 24", link: "https://tivi.viulk.xyz/tv?id=14" },
-  { name: "The Papare TV 1", link: "https://tivi.viulk.xyz/tv?id=62" },
-  { name: "The Papare TV 1 HD", link: "https://tivi.viulk.xyz/tv?id=125" },
-  { name: "The Papare TV 2", link: "https://tivi.viulk.xyz/tv?id=63" },
-  { name: "The Papare TV 2 HD", link: "https://tivi.viulk.xyz/tv?id=126" }
+  { name: "Rupavahini", link: "https://tivi.viulk.xyz/?id=2" },
+  { name: "ITN", link: "https://tivi.viulk.xyz/?id=4" },
+  { name: "TV Derana", link: "https://tivi.viulk.xyz/?id=6" },
+  { name: "Swarnavahini", link: "https://tivi.viulk.xyz/?id=7" },
+  { name: "Sirasa TV", link: "https://tivi.viulk.xyz/?id=8" },
+  { name: "Hiru TV", link: "https://tivi.viulk.xyz/?id=11" },
+  { name: "TV 1", link: "https://tivi.viulk.xyz/?id=10" },
+  { name: "Siyatha TV", link: "https://tivi.viulk.xyz/?id=15" },
+  { name: "Ada Derana 24", link: "https://tivi.viulk.xyz/?id=14" },
+  { name: "The Papare TV 1", link: "https://tivi.viulk.xyz/?id=62" },
+  { name: "The Papare TV 1 HD", link: "https://tivi.viulk.xyz/?id=125" },
+  { name: "The Papare TV 2", link: "https://tivi.viulk.xyz/?id=63" },
+  { name: "The Papare TV 2 HD", link: "https://tivi.viulk.xyz/?id=126" }
 ];
 
 var grid = document.getElementById("grid");
@@ -121,8 +121,8 @@ function play(channel) {
   stage.appendChild(el);
   document.getElementById("title").textContent = channel.name;
   player.style.display = "block";
-  history.pushState("player", "");   // lets the remote's Back button work
-  fsButton.focus();
+  history.pushState("player", "");   // first Back returns from fullscreen to the player
+  goFull();                         // open fullscreen immediately on the tile click
 }
 
 function goFull() {
