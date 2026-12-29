@@ -43,7 +43,7 @@
 // Copy one line, then change the name and the YouTube link.
 var CHANNELS = [
   { name: "Rupavahini", link: "https://tivi.viulk.xyz/tv?id=2" },
-  { name: "ITN", link: "https://itn.lk/live/" },
+  { name: "ITN", link: "https://cp.comcities.com/embed/k9qpbqnle3q6lhi7" },
   { name: "TV Derana", link: "https://tivi.viulk.xyz/tv?id=6" },
   { name: "Swarnavahini", link: "https://tivi.viulk.xyz/tv?id=7" },
   { name: "Sirasa TV", link: "https://tivi.viulk.xyz/tv?id=8" },
@@ -67,6 +67,8 @@ function embedUrl(link) {
   if (channel) return "https://www.youtube.com/embed/live_stream?autoplay=1&channel=" + channel[1];
   var video = link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/))([\w-]{11})(?![\w-])/);
   if (video) return "https://www.youtube.com/embed/" + video[1] + "?autoplay=1";
+   // ITN's own live player, as used on itn.lk/live
+  if (link === "https://cp.comcities.com/embed/k9qpbqnle3q6lhi7") return link;
   return null;
 }
 
