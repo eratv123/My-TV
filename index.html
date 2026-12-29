@@ -43,7 +43,7 @@
 // Copy one line, then change the name and the YouTube link.
 var CHANNELS = [
   { name: "Rupavahini", link: "https://tivi.viulk.xyz/tv?id=2" },
-  { name: "ITN", link: "https://tivi.viulk.xyz/tv?id=4" },
+  { name: "ITN", link: "https://itn.lk/live/" },
   { name: "TV Derana", link: "https://tivi.viulk.xyz/tv?id=6" },
   { name: "Swarnavahini", link: "https://tivi.viulk.xyz/tv?id=7" },
   { name: "Sirasa TV", link: "https://tivi.viulk.xyz/tv?id=8" },
@@ -110,7 +110,9 @@ function showBar() {
 }
 
 function play(channel) {
-  if (!embedUrl(channel.link)) { alert(channel.name + ": no link added yet."); return; }
+  // Official ITN page: open it directly
+  if (/^https:\/\/(www\.)?itn\.lk\//.test(channel.link)) { window.location.href = channel.link; return; }
+ if (!embedUrl(channel.link)) { alert(channel.name + ": no link added yet."); return; }
   var el = document.createElement("iframe");
   el.allow = "autoplay; fullscreen; encrypted-media";
   el.referrerPolicy = "strict-origin-when-cross-origin";
