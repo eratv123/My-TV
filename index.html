@@ -43,7 +43,6 @@
 // Copy one line, then change the name and the streaming page URL.
 var CHANNELS = [
   { name: "Rupavahini", link: "https://tivi.viulk.xyz/?id=2" },
-  { name: "Rupavahini - Simple Player (TEST)", link: "https://zero.viulk.xyz/watch/rupavahini?utm_source=chatgpt.com", direct: true },
   { name: "ITN", link: "https://tivi.viulk.xyz/?id=4" },
   { name: "TV Derana", link: "https://tivi.viulk.xyz/?id=6" },
   { name: "Swarnavahini", link: "https://tivi.viulk.xyz/?id=7" },
@@ -85,22 +84,7 @@ function makeTile(label, action) {
 function render() {
   grid.innerHTML = "";
   CHANNELS.forEach(function (channel) {
-    makeTile(channel.name, function () {
-      if (channel.direct) {
-        /* Create a clean launcher history checkpoint before leaving for
-           Zero Live. Do not change the URL or replace the current entry:
-           the previous test's replaceState/hash behaviour caused an
-           unwanted automatic return to the external page on this TV. */
-        try {
-          history.pushState({ myTvReturn: true }, "", window.location.href);
-        } catch (err) {
-          /* Continue with normal same-tab navigation on older browsers. */
-        }
-        window.location.href = channel.link;
-        return;
-      }
-      play(channel);
-    });
+    makeTile(channel.name, function () { play(channel); });
   });
   current = Math.max(0, Math.min(current, tiles.length - 1));
   if (tiles.length) tiles[current].focus();
