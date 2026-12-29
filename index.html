@@ -12,16 +12,19 @@
   .tile { width: 20vw; height: 12vw; margin: 0 2vw 2vw 0; background: #1c2536; color: #fff;
           border: .4vw solid transparent; border-radius: 1vw; font-size: 1.8vw; cursor: pointer; }
   .tile:focus { outline: none; border-color: #4da3ff; background: #2b3b59; }
-  /* Simple full-viewport layout: more reliable than the Fullscreen API on old TVs. */
-  #player { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background: #000; }
-  #bar { position: absolute; z-index: 2; top: 0; left: 0; height: 9vh; min-height: 42px;
-         display: flex; align-items: center; padding: 0 2vw; background: rgba(0,0,0,.78); }
-  #bar button { font-size: 18px; padding: 10px 18px; margin-right: 14px; background: #1c2536; color: #fff;
-                border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
+  #player { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; }
+  #bar { height: 12vh; display: flex; align-items: center; padding: 0 2vw; }
+  #bar button { font-size: 1.8vw; padding: 1.5vh 2vw; margin-right: 1.5vw; background: #1c2536; color: #fff;
+                border: .3vw solid transparent; border-radius: .8vw; cursor: pointer; }
   #bar button:focus { outline: none; border-color: #4da3ff; background: #2b3b59; }
-  #title { font-size: 18px; }
-  #stage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-  #stage iframe { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+  #title { font-size: 1.8vw; }
+  #stage { width: 100%; height: 88vh; }
+  #stage iframe { width: 100%; height: 100%; border: 0; }
+  /* Keep Back available while the player is fullscreen. */
+  #player.full.hidebar #bar { height: 2vh; overflow: hidden; opacity: 0; }
+  #player.full #bar { height: 9vh; }
+  #player.full #stage { height: 91vh; }
+  #player.full.hidebar #stage { height: 98vh; }
 </style>
 </head>
 <body>
@@ -56,116 +59,157 @@ var CHANNELS = [
 
 var grid = document.getElementById("grid");
 var player = document.getElementById("player");
-var stage = document.getElementById("stage");
-var backButton = document.getElementById("back");
 var current = 0;
-var tiles = [];
+
+// Use YouTube's embed URL for YouTube links; load other supplied stream pages directly.
+function embedUrl(link) {
+  if (!link) return null;
+  var channel = link.match(/youtube\.com\/channel\/(UC[\w-]{22})/);
+  if (channel) return "https://www.youtube.com/embed/live_stream?autoplay=1&channel=" + channel[1];
+  var video = link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/))([\w-]{11})(?![\w-])/);
+  if (video) return "https://www.youtube.com/embed/" + video[1] + "?autoplay=1";
+  return link;
+}
 
 function makeTile(label, action) {
   var tile = document.createElement("button");
-  var i = tiles.length;
+  var i = grid.children.length;
   tile.className = "tile";
   tile.textContent = label;
   tile.onfocus = function () { current = i; };
   tile.onclick = action;
   grid.appendChild(tile);
-  tiles.push(tile);
 }
 
 function render() {
-  var i;
   grid.innerHTML = "";
-  tiles = [];
-  for (i = 0; i < CHANNELS.length; i++) {
-    (function (channel) {
-      makeTile(channel.name, function () { play(channel); });
-    }(CHANNELS[i]));
-  }
-  if (tiles.length) tiles[0].focus();
+  CHANNELS.forEach(function (channel) {
+    makeTile(channel.name, function () { play(channel); });
+  });
+  current = Math.max(0, Math.min(current, tiles.length - 1));
+  if (tiles.length) tiles[current].focus();
 }
 
-function isOpen() {
-  return player.style.display === "block";
+var tiles = grid.children;
+render();
+
+var stage = document.getElementById("stage");
+var backButton = document.getElementById("back");
+var fsButton = document.getElementById("fs");
+
+function isOpen() { return player.style.display === "block"; }
+
+var barTimer;
+
+function isFull() { return player.classList.contains("full"); }
+
+// Show the top bar; in full screen, hide it again after 5 seconds
+function showBar() {
+  clearTimeout(barTimer);
+  player.classList.remove("hidebar");
+  if (isFull()) barTimer = setTimeout(function () { player.classList.add("hidebar"); }, 5000);
 }
 
 function play(channel) {
-  if (!channel.link) {
-    alert(channel.name + ": no link added yet.");
-    return;
-  }
-
-  /* The supplied URLs are streaming WEB PAGES, so load each page directly.
-     The page's own player/codec support is controlled by its provider. */
+  if (!embedUrl(channel.link)) { alert(channel.name + ": no link added yet."); return; }
+  var el = document.createElement("iframe");
+  el.allow = "autoplay; fullscreen; encrypted-media";
+  el.referrerPolicy = "strict-origin-when-cross-origin";
+  el.tabIndex = -1;
+  el.src = embedUrl(channel.link);
   stage.innerHTML = "";
-  var frame = document.createElement("iframe");
-  frame.setAttribute("src", channel.link);
-  frame.setAttribute("frameborder", "0");
-  frame.setAttribute("scrolling", "no");
-  frame.setAttribute("allow", "autoplay; fullscreen");
-  frame.setAttribute("allowfullscreen", "allowfullscreen");
-  frame.setAttribute("webkitallowfullscreen", "true");
-  frame.setAttribute("mozallowfullscreen", "true");
-  stage.appendChild(frame);
-
-  document.getElementById("title").innerHTML = "";
-  document.getElementById("title").appendChild(document.createTextNode(channel.name));
+  stage.appendChild(el);
+  document.getElementById("title").textContent = channel.name;
   player.style.display = "block";
-
-  /* CSS fills the screen; this works even when native fullscreen is unsupported. */
-  if (window.history && window.history.pushState) {
-    window.history.pushState({ myTvPlayer: true }, "", "#watch");
-  }
-  backButton.focus();
+  history.pushState("player", "");   // first Back returns from fullscreen to the player
+  goFull();                         // open fullscreen immediately on the tile click
 }
 
-function closePlayer() {
-  if (!isOpen()) return;
+function goFull() {
+  history.pushState("full", "");
+  player.classList.add("full");
+  fsButton.textContent = "Exit full screen";
+  var full = player.requestFullscreen || player.webkitRequestFullscreen;
+  if (full) full.call(player);
+  fsButton.focus();
+  showBar();
+}
+
+function leaveFull() {
+  player.classList.remove("full");
+  fsButton.textContent = "Full screen";
+  showBar();
+  var exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) exit.call(document);
+  fsButton.focus();
+}
+
+function close() {
+  leaveFull();
   stage.innerHTML = "";
   player.style.display = "none";
-  if (window.history && window.history.replaceState && window.location.hash === "#watch") {
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-  }
-  if (tiles.length && tiles[current]) tiles[current].focus();
+  if (tiles.length) tiles[current].focus();
 }
 
-backButton.onclick = closePlayer;
-render();
-
-/* TV remote Back, Escape and Backspace. */
-document.onkeydown = function (e) {
-  e = e || window.event;
-  var code = e.keyCode || e.which;
-  if (isOpen()) {
-    if (code === 10009 || code === 27 || code === 8 || code === 461) {
-      if (e.preventDefault) e.preventDefault();
-      closePlayer();
-      return false;
-    }
-    return true;
+fsButton.onclick = function () { if (isFull()) history.back(); else goFull(); };
+backButton.onclick = function () {
+  /* The on-screen Back button closes the channel immediately. */
+  if (isFull()) {
+    leaveFull();
   }
+  close();
+};
+document.getElementById("bar").onmouseover = showBar;
+document.getElementById("bar").addEventListener("mousedown", showBar);
 
+// The remote's Back button (browser history) lands here
+window.addEventListener("popstate", function (e) {
+  if (!isOpen()) return;
+  if (e.state === "player") leaveFull(); else if (e.state !== "full") close();
+});
+
+// If the browser leaves full screen by itself, step back to the normal player
+function onFullChange() {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement && isFull()) history.back();
+}
+document.addEventListener("fullscreenchange", onFullChange);
+document.addEventListener("webkitfullscreenchange", onFullChange);
+
+// If the video takes over the remote, take it back
+window.addEventListener("blur", function () {
+  setTimeout(function () {
+    if (isOpen() && document.activeElement.tagName === "IFRAME") { window.focus(); fsButton.focus(); }
+  }, 300);
+});
+
+document.addEventListener("keydown", function (e) {
+  // 10009 = Samsung remote Back key; 27 = Esc; 8 = Backspace
+  var isBack = e.keyCode === 10009 || e.keyCode === 27 || e.keyCode === 8;
+  if (isOpen()) {
+    if (isBack) {
+      e.preventDefault();
+      history.back();
+    } else if (player.classList.contains("hidebar")) {
+      e.preventDefault();   // first press only brings the button back
+      showBar();
+      fsButton.focus();
+    } else if (isFull()) {
+      showBar();
+    } else if (e.keyCode === 37 || e.keyCode === 39) {
+      e.preventDefault();
+      (e.keyCode === 37 ? backButton : fsButton).focus();
+    }
+    return;
+  }
   var perRow = 0;
   while (perRow < tiles.length && tiles[perRow].offsetTop === tiles[0].offsetTop) perRow++;
-  var step = { 37: -1, 38: -perRow, 39: 1, 40: perRow }[code];
+  var step = { 37: -1, 38: -perRow, 39: 1, 40: perRow }[e.keyCode];
   if (step) {
-    if (e.preventDefault) e.preventDefault();
+    e.preventDefault();
     var next = current + step;
     if (next >= 0 && next < tiles.length) tiles[next].focus();
-    return false;
   }
-  if (code === 13 && tiles.length && document.activeElement === tiles[current]) {
-    tiles[current].click();
-    return false;
-  }
-  return true;
-};
-
-/* Browser Back key/history also closes the player where supported. */
-if (window.addEventListener) {
-  window.addEventListener("popstate", function () {
-    if (isOpen()) closePlayer();
-  }, false);
-}
+});
 </script>
 </body>
 </html>
