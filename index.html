@@ -182,7 +182,8 @@ function updateChannelHighlight() {
 function renderChannelPanel() {
   var list = document.getElementById("channelList");
   list.innerHTML = "";
-  CHANNELS.forEach(function (channel, index) {
+  // Keep the slide-out menu limited to the first 10 channels.
+  CHANNELS.slice(0, 10).forEach(function (channel, index) {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "channelOption";
